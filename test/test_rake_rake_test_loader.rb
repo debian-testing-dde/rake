@@ -6,7 +6,7 @@ class TestRakeRakeTestLoader < Rake::TestCase # :nodoc:
   def setup
     super
 
-    @loader = File.join @rake_lib, "rake/rake_test_loader.rb"
+    @loader = "rake/rake_test_loader.rb"
   end
 
   def test_pattern

@@ -192,7 +192,7 @@ class TestRakeFileTask < Rake::TestCase # :nodoc:
   end
 
   def load_phony
-    load File.join(@rake_lib, "rake/phony.rb")
+    load "rake/phony.rb"
   end
 
 end

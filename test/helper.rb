@@ -37,9 +37,15 @@ class Rake::TestCase < Test::Unit::TestCase
     @verbose = ENV["VERBOSE"]
 
     @rake_root = File.expand_path "../../", __FILE__
-    @rake_exec = File.join @rake_root, "exe", "rake"
-    @rake_lib  = File.join @rake_root, "lib"
-    @ruby_options = ["-I#{@rake_lib}", "-I."]
+    if ENV['AUTOPKGTEST_TMP']
+      @rake_exec = '/usr/bin/rake'
+      @rake_lib  = '/usr/lib/ruby/vendor_ruby'
+      @ruby_options = []
+    else
+      @rake_exec = File.join @rake_root, "exe", "rake"
+      @rake_lib  = Dir["/usr/share/rubygems-integration/all/gems/rake-[0-9]*/lib"].first
+      @ruby_options = ["-I#{@rake_lib}", "-I."]
+    end
 
     @orig_pwd = Dir.pwd
     @orig_appdata      = ENV["APPDATA"]
