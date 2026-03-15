@@ -1,0 +1,60 @@
+From: Antonio Terceiro <terceiro@debian.org>
+Date: Tue, 27 Jun 2017 18:11:53 -0300
+Subject: test: adapt to test installed package
+
+These changes are necessary to run under Debian's autopkgtest, which is
+supposed to test the installed package (as opposed to testing the code
+in a source code checkout)
+
+Signed-off-by: Antonio Terceiro <terceiro@debian.org>
+Signed-off-by: Utkarsh Gupta <utkarsh@debian.org>
+---
+ rake.gemspec                       |  3 ++-
+ test/helper.rb                     | 12 +++++++++---
+ test/test_rake_file_task.rb        |  2 +-
+ test/test_rake_rake_test_loader.rb |  2 +-
+ 4 files changed, 13 insertions(+), 6 deletions(-)
+
+--- a/test/helper.rb
++++ b/test/helper.rb
+@@ -37,9 +37,15 @@ class Rake::TestCase < Test::Unit::TestC
+     @verbose = ENV["VERBOSE"]
+ 
+     @rake_root = File.expand_path "../../", __FILE__
+-    @rake_exec = File.join @rake_root, "exe", "rake"
+-    @rake_lib  = File.join @rake_root, "lib"
+-    @ruby_options = ["-I#{@rake_lib}", "-I."]
++    if ENV['AUTOPKGTEST_TMP']
++      @rake_exec = '/usr/bin/rake'
++      @rake_lib  = '/usr/lib/ruby/vendor_ruby'
++      @ruby_options = []
++    else
++      @rake_exec = File.join @rake_root, "exe", "rake"
++      @rake_lib  = Dir["/usr/share/rubygems-integration/all/gems/rake-[0-9]*/lib"].first
++      @ruby_options = ["-I#{@rake_lib}", "-I."]
++    end
+ 
+     @orig_pwd = Dir.pwd
+     @orig_appdata      = ENV["APPDATA"]
+--- a/test/test_rake_file_task.rb
++++ b/test/test_rake_file_task.rb
+@@ -192,7 +192,7 @@ class TestRakeFileTask < Rake::TestCase
+   end
+ 
+   def load_phony
+-    load File.join(@rake_lib, "rake/phony.rb")
++    load "rake/phony.rb"
+   end
+ 
+ end
+--- a/test/test_rake_rake_test_loader.rb
++++ b/test/test_rake_rake_test_loader.rb
+@@ -6,7 +6,7 @@ class TestRakeRakeTestLoader < Rake::Tes
+   def setup
+     super
+ 
+-    @loader = File.join @rake_lib, "rake/rake_test_loader.rb"
++    @loader = "rake/rake_test_loader.rb"
+   end
+ 
+   def test_pattern
